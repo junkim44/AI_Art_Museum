@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Wilderness Gallery — National Parks in the Spirit of Van Gogh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream:      #f5f0e8;
+      --parchment:  #ede4d0;
+      --bark:       #4a3728;
+      --moss:       #5a6e3a;
+      --sage:       #8a9e6e;
+      --sky:        #6e8fa8;
+      --wheat:      #c4a96a;
+      --ink:        #2b2318;
+      --muted:      #7a6e5e;
+      --card-bg:    #faf7f1;
+      --shadow:     rgba(44, 35, 24, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(90,110,58,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(110,143,168,0.1) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      font-family: 'Lora', Georgia, serif;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 64px 24px 40px;
+      position: relative;
+    }
+
+    .museum-eyebrow {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      color: var(--moss);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.1s forwards;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 700;
+      color: var(--bark);
+      line-height: 1.15;
+      max-width: 700px;
+      margin: 0 auto 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.25s forwards;
+    }
+
+    .header-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 auto 20px;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .header-rule span {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(to right, transparent, var(--wheat), transparent);
+    }
+    .header-rule .leaf { font-size: 1.1rem; color: var(--moss); }
+
+    .header-sub {
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.5s forwards;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 24px 48px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.65s forwards;
+    }
+
+    .btn {
+      font-family: 'Lora', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1.5px solid;
+    }
+    .btn-primary {
+      background: var(--moss);
+      color: var(--cream);
+      border-color: var(--moss);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bark); border-color: var(--bark); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--bark);
+      border-color: var(--wheat);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--parchment); }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(43,35,24,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--parchment);
+      border-radius: 4px;
+      padding: 40px;
+      max-width: 520px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(44,35,24,0.3);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--bark);
+      margin-bottom: 6px;
+    }
+    .modal p {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--sage);
+      border-radius: 4px;
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--moss);
+      background: rgba(90,110,58,0.05);
+      color: var(--moss);
+    }
+    .drop-zone input[type="file"] { display: none; }
+    .drop-zone .drop-icon { font-size: 2.2rem; display: block; margin-bottom: 10px; }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 5px;
+    }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--parchment);
+      border-radius: 2px;
+      background: var(--cream);
+      font-family: 'Lora', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+      border-color: var(--moss);
+    }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .modal-close {
+      margin-left: auto;
+      background: none; border: none;
+      font-size: 1.4rem; cursor: pointer;
+      color: var(--muted); float: right;
+      line-height: 1;
+    }
+
+    .section-label {
+      text-align: center;
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 40px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    .art-card {
+      background: var(--card-bg);
+      border: 1px solid var(--parchment);
+      border-radius: 2px;
+      box-shadow: 0 4px 20px var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .art-card:hover {
+      box-shadow: 0 12px 40px rgba(44,35,24,0.22);
+      transform: translateY(-4px);
+    }
+
+    .art-card-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--bark);
+      aspect-ratio: 4/3;
+    }
+    .art-card-frame::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .art-card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .art-card:hover .art-card-frame img { transform: scale(1.04); }
+
+    .placeholder-frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.3);
+      font-style: italic;
+      font-size: 0.85rem;
+      gap: 8px;
+    }
+    .placeholder-frame .ph-icon { font-size: 2.5rem; opacity: 0.4; }
+
+    .art-card-body { padding: 22px 24px 24px; flex: 1; display: flex; flex-direction: column; }
+
+    .art-number {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    .art-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--bark);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .art-desc {
+      font-style: italic;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .art-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--parchment);
+      font-size: 0.75rem;
+      color: var(--sage);
+      letter-spacing: 0.05em;
+      flex-wrap: wrap;
+    }
+    .art-meta .ai-tag {
+      background: rgba(90,110,58,0.1);
+      color: var(--moss);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--parchment);
+      cursor: pointer;
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 2px;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .action-btn:hover { background: rgba(196,169,106,0.15); color: var(--wheat); }
+    .action-btn.edit-btn { margin-left: auto; }
+    .action-btn.remove-btn { margin-left: 0; }
+
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.4; }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--bark);
+      margin-bottom: 8px;
+    }
+    .empty-state p { font-style: italic; font-size: 0.9rem; }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--parchment);
+      font-style: italic;
+      font-size: 0.82rem;
+      color: var(--sage);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .art-card:nth-child(1) { animation-delay: 0.1s; }
+    .art-card:nth-child(2) { animation-delay: 0.2s; }
+    .art-card:nth-child(3) { animation-delay: 0.3s; }
+    .art-card:nth-child(4) { animation-delay: 0.4s; }
+    .art-card:nth-child(5) { animation-delay: 0.5s; }
+    .art-card:nth-child(6) { animation-delay: 0.6s; }
+
+    @media (max-width: 600px) {
+      .gallery { grid-template-columns: 1fr; padding: 0 16px 60px; }
+      .modal { padding: 28px 20px; }
+    }
+
+    #img-preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 2px;
+      margin-bottom: 16px;
+      display: none;
+      border: 1px solid var(--parchment);
+    }
+
+    .modal-hint,
+    .status-text {
+      font-size: 0.82rem;
+      color: var(--sage);
+      font-style: italic;
+      margin-top: -8px;
+      margin-bottom: 14px;
+      min-height: 1.2em;
+    }
+
+    .warning-text {
+      font-size: 0.82rem;
+      color: #b85c3a;
+      font-style: italic;
+      margin-top: -8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .warning-text.show { display: block; }
+
+    .image-actions {
+      display: none;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .image-actions.visible { display: flex; }
+
+    .admin-footer {
+      border-top: 1px solid var(--parchment);
+      background: var(--card-bg);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .admin-footer-copy {
+      font-style: italic;
+      font-size: 0.82rem;
+      color: var(--sage);
+    }
+
+    .admin-trigger {
+      background: none;
+      border: none;
+      font-family: 'Lora', serif;
+      font-size: 0.75rem;
+      color: var(--parchment);
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+      padding: 4px 0;
+    }
+    .admin-trigger:hover { color: var(--muted); }
+
+    .admin-bar {
+      display: none;
+      background: var(--bark);
+      padding: 14px 32px;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-top: 2px solid var(--wheat);
+    }
+    .admin-bar.visible { display: flex; }
+
+    .admin-bar-label {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--wheat);
+      letter-spacing: 0.1em;
+      margin-right: auto;
+    }
+    .admin-bar-label span { opacity: 0.6; font-size: 0.72rem; display: block; }
+
+    .btn-danger {
+      background: transparent;
+      color: #d4896a;
+      border-color: #d4896a;
+      font-size: 0.78rem;
+      padding: 7px 18px;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(212,137,106,0.12); }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 7px 18px;
+    }
+
+    #login-overlay .modal { max-width: 380px; }
+
+    .login-error {
+      color: #b85c3a;
+      font-size: 0.82rem;
+      font-style: italic;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .login-error.show { display: block; }
+
+    .lock-icon {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="museum-eyebrow">A Generative AI Exhibition</p>
+  <h1>The Wilderness Gallery</h1>
+  <div class="header-rule">
+    <span></span>
+    <span class="leaf">🌿</span>
+    <span></span>
+  </div>
+  <p class="header-sub">
+    America's National Parks, reimagined through the swirling brushwork<br>
+    and luminous color of Vincent van Gogh.
+  </p>
+</header>
+
+<div class="controls" id="admin-controls" style="display:none;">
+  <button class="btn btn-primary" onclick="openModal()">＋ Add Artwork</button>
+  <button class="btn btn-ghost" onclick="clearAll()">Clear Gallery</button>
+</div>
+
+<p class="section-label">The Collection</p>
+
+<div class="gallery" id="gallery">
+  <div class="empty-state" id="empty-state">
+    <span class="empty-icon">🖼️</span>
+    <h3>Your gallery awaits</h3>
+    <p>Click "Add Artwork" to place your first Van Gogh–style national park painting.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" title="Close">×</button>
+    <h2 id="modal-title">Add an Artwork</h2>
+    <p id="modal-subtitle">Upload your AI-generated image and fill in the details.</p>
+
+    <img id="img-preview" src="" alt="preview" />
+    <div class="image-actions" id="image-actions">
+      <button class="btn btn-ghost" type="button" onclick="replaceImage()">Replace Image</button>
+      <button class="btn btn-ghost" type="button" onclick="removeSelectedImage()">Remove Image</button>
+    </div>
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept="image/*" onchange="handleFile(this)">
+      <span class="drop-icon">🖼️</span>
+      Click to choose an image, or drag &amp; drop here
+    </div>
+
+    <div class="status-text" id="upload-status"></div>
+    <div class="warning-text" id="modal-warning"></div>
+
+    <div class="form-row">
+      <label for="art-title-input">Title</label>
+      <input type="text" id="art-title-input" placeholder="e.g. Starry Yosemite Valley" />
+    </div>
+
+    <div class="form-row">
+      <label for="art-desc-input">Description</label>
+      <textarea id="art-desc-input" rows="3" placeholder="Describe the scene, the park, the mood…"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="art-ai-input">AI Tool Used</label>
+      <select id="art-ai-input">
+        <option value="Midjourney">Midjourney</option>
+        <option value="DALL·E 3">DALL·E 3</option>
+        <option value="Adobe Firefly">Adobe Firefly</option>
+        <option value="Stable Diffusion">Stable Diffusion</option>
+        <option value="Canva AI">Canva AI</option>
+        <option value="Ideogram">Ideogram</option>
+        <option value="Leonardo AI">Leonardo AI</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="save-artwork-btn" onclick="saveArtworkFromModal()">Add to Gallery</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-bar" id="admin-bar">
+  <div class="admin-bar-label">
+    🔑 Admin Mode
+    <span>You are curating as administrator</span>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openModal()">＋ Add Artwork</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearAll()">Clear Gallery</button>
+  <button class="btn btn-danger btn-sm" onclick="adminLogout()">Log Out</button>
+</div>
+
+<footer class="admin-footer">
+  <span class="admin-footer-copy">
+    The Wilderness Gallery &nbsp;·&nbsp; National Parks in the Spirit of Van Gogh &nbsp;·&nbsp; Created with Generative AI
+  </span>
+  <button class="admin-trigger" id="admin-trigger-btn" onclick="openLoginModal()" title="Curator login">⚙</button>
+</footer>
+
+<div class="modal-overlay" id="login-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLoginModal()" title="Close">×</button>
+    <div class="lock-icon">🔒</div>
+    <h2>Curator Login</h2>
+    <p>This area is reserved for the gallery curator.</p>
+
+    <div class="login-error" id="login-error">Incorrect username or password.</div>
+
+    <div class="form-row">
+      <label for="login-user">Username</label>
+      <input type="text" id="login-user" placeholder="Username" autocomplete="username" />
+    </div>
+    <div class="form-row">
+      <label for="login-pass">Password</label>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') submitLogin()" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLogin()">Enter Gallery</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = 'password';
+  const LEGACY_STORAGE_KEY = 'wilderness_artworks';
+  const DB_NAME = 'wilderness_gallery_db';
+  const STORE_NAME = 'gallery_state';
+  const STORE_KEY = 'artworks';
+  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const MAX_DIMENSION = 2200;
+  const IMAGE_QUALITY = 0.86;
+
+  const seedArtworks = [
+    {
+      src: './Swirling sky over a turquoise lake.jpg',
+      title: 'Lake Louise — Banff National Park',
+      desc: 'A tranquil alpine lake reflecting towering peaks beneath a swirling, Van Gogh–inspired sky. The vivid turquoise water mirrors the dramatic motion of the clouds, blending serenity with movement.',
+      ai: 'Midjourney'
+    },
+    {
+      src: './ChatGPT Image Apr 13, 2026, 10_27_51 AM.jpg',
+      title: 'Prairie Dog Town — Badlands National Park',
+      desc: 'A lively prairie dog colony scattered across rugged Badlands terrain, set against jagged formations and a golden, textured landscape. The animated sky adds energy to the quiet desert ecosystem.',
+      ai: 'Midjourney'
+    },
+    {
+      src: './van gogh styled oil painting of Teton National Park.png',
+      title: 'Grand Teton National Park',
+      desc: 'Sharp, snow-capped peaks rise over a winding valley and glowing fields, captured in bold brushstrokes and vibrant contrast. The night sky swirls above, giving the mountains a dramatic, almost dreamlike presence.',
+      ai: 'Midjourney'
+    },
+    {
+      src: './van gogh styled oil painting of grand prismatic spring in yellowstone national p.png',
+      title: 'Grand Prismatic Spring — Yellowstone National Park',
+      desc: 'A radiant geothermal pool bursts with color—deep blues, fiery oranges, and vivid greens—surrounded by flowing mineral patterns. Steam rises into a dynamic sky, enhancing the surreal, painterly effect.',
+      ai: 'Midjourney'
+    },
+    {
+      src: './mnxgf631dquvgv.jpeg',
+      title: 'Glacier National Park',
+      desc: 'A winding river cuts through a valley framed by steep, rugged mountains under a luminous night sky. Bright stars and soft clouds contrast with the cool blues of the landscape, creating a calm yet powerful scene.',
+      ai: 'Midjourney'
+    }
+  ];
+
+  let artworks = [];
+  let isAdmin = sessionStorage.getItem('wg_admin') === 'true';
+  let currentImageDataURL = null;
+  let editingIndex = null;
+  let isSaving = false;
+  let dbPromise = null;
+
+  function escHtml(str) {
+    return (str || '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function applyAdminUI() {
+    document.getElementById('admin-bar').classList.toggle('visible', isAdmin);
+    document.getElementById('admin-trigger-btn').style.opacity = isAdmin ? '0' : '';
+    document.getElementById('admin-trigger-btn').style.pointerEvents = isAdmin ? 'none' : '';
+  }
+
+  function updateModalImageUI() {
+    const preview = document.getElementById('img-preview');
+    const dropZone = document.getElementById('drop-zone');
+    const imageActions = document.getElementById('image-actions');
+
+    if (currentImageDataURL) {
+      preview.src = currentImageDataURL;
+      preview.style.display = 'block';
+      dropZone.style.display = 'none';
+      imageActions.classList.add('visible');
+    } else {
+      preview.src = '';
+      preview.style.display = 'none';
+      dropZone.style.display = '';
+      imageActions.classList.remove('visible');
+    }
+  }
+
+  function setModalMessage(message = '', isWarning = false) {
+    const status = document.getElementById('upload-status');
+    const warning = document.getElementById('modal-warning');
+    if (isWarning) {
+      warning.textContent = message;
+      warning.classList.toggle('show', Boolean(message));
+      status.textContent = '';
+    } else {
+      status.textContent = message;
+      warning.textContent = '';
+      warning.classList.remove('show');
+    }
+  }
+
+  function setSaveButtonState(disabled, label) {
+    const btn = document.getElementById('save-artwork-btn');
+    btn.disabled = disabled;
+    btn.textContent = label;
+  }
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, 1);
+
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not open IndexedDB.'));
+    });
+    return dbPromise;
+  }
+
+  async function readFromDB() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.get(STORE_KEY);
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error('Could not read gallery data.'));
+    });
+  }
+
+  async function writeToDB(data) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.put(data, STORE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Could not save gallery data.'));
+      tx.onabort = () => reject(tx.error || new Error('Save was aborted.'));
+    });
+  }
+
+  async function migrateLegacyStorage() {
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!legacyRaw) return;
+
+    let legacyArtworks = [];
+    try {
+      legacyArtworks = JSON.parse(legacyRaw) || [];
+    } catch (error) {
+      console.warn('Legacy gallery data could not be parsed.', error);
+      return;
+    }
+
+    if (!Array.isArray(legacyArtworks) || legacyArtworks.length === 0) {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      return;
+    }
+
+    const existing = await readFromDB();
+    if (!Array.isArray(existing) || existing.length === 0) {
+      await writeToDB(legacyArtworks);
+    }
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  }
+
+  async function loadArtworks() {
+    try {
+      await migrateLegacyStorage();
+      artworks = await readFromDB();
+      if (!Array.isArray(artworks)) artworks = [];
+
+      if (artworks.length === 0) {
+        artworks = JSON.parse(JSON.stringify(seedArtworks));
+        await writeToDB(artworks);
+      }
+    } catch (error) {
+      console.error(error);
+      try {
+        artworks = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '[]');
+      } catch {
+        artworks = [];
+      }
+
+      if (!Array.isArray(artworks) || artworks.length === 0) {
+        artworks = JSON.parse(JSON.stringify(seedArtworks));
+        try {
+          localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(artworks));
+        } catch (fallbackSeedError) {
+          console.error(fallbackSeedError);
+        }
+      }
+
+      alert('Gallery storage could not use IndexedDB, so the page fell back to localStorage. Large uploads may still be limited in this browser.');
+    }
+  }
+
+  async function persistArtworks() {
+    try {
+      await writeToDB(artworks);
+      return true;
+    } catch (error) {
+      console.error(error);
+      try {
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(artworks));
+        return true;
+      } catch (fallbackError) {
+        console.error(fallbackError);
+        return false;
+      }
+    }
+  }
+
+  
+function tryAltExt(src){
+  if(!src) return src;
+  if(src.endsWith('.jpg')) return src.replace('.jpg','.png');
+  if(src.endsWith('.png')) return src.replace('.png','.jpg');
+  return src;
+}
+function render() {
+    const gallery = document.getElementById('gallery');
+    const empty = document.getElementById('empty-state');
+
+    Array.from(gallery.querySelectorAll('.art-card')).forEach(card => card.remove());
+
+    if (!artworks.length) {
+      empty.style.display = '';
+      return;
+    }
+
+    empty.style.display = 'none';
+
+    artworks.forEach((art, i) => {
+      const card = document.createElement('div');
+      card.className = 'art-card';
+      card.style.animationDelay = (i * 0.1) + 's';
+
+      const adminButtons = isAdmin
+        ? `
+            <button class="action-btn edit-btn" onclick="editArtwork(${i})">Edit</button>
+            <button class="action-btn remove-btn" onclick="removeArtwork(${i})">Remove</button>
+          `
+        : '';
+
+      card.innerHTML = `
+        <div class="art-card-frame">
+          ${art.src
+            ? `<img src="${art.src}" alt="${escHtml(art.title)}" loading="lazy" onerror="this.onerror=null; this.src=tryAltExt(this.src)">`
+            : `<div class="placeholder-frame"><span class="ph-icon">🌲</span>No image</div>`}
+        </div>
+        <div class="art-card-body">
+          <div class="art-number">No. ${String(i + 1).padStart(2, '0')}</div>
+          <div class="art-title">${escHtml(art.title) || 'Untitled'}</div>
+          <div class="art-desc">${escHtml(art.desc) || ''}</div>
+          <div class="art-meta">
+            <span class="ai-tag">🤖 ${escHtml(art.ai || 'Other')}</span>
+            ${adminButtons}
+          </div>
+        </div>`;
+
+      gallery.appendChild(card);
+    });
+  }
+
+  function resetModal() {
+    editingIndex = null;
+    currentImageDataURL = null;
+    document.getElementById('file-input').value = '';
+    document.getElementById('art-title-input').value = '';
+    document.getElementById('art-desc-input').value = '';
+    document.getElementById('art-ai-input').value = 'Midjourney';
+    document.getElementById('modal-title').textContent = 'Add an Artwork';
+    document.getElementById('modal-subtitle').textContent = 'Upload your AI-generated image and fill in the details.';
+    setModalMessage('Images are resized and stored in IndexedDB so larger uploads persist more reliably.');
+    setSaveButtonState(false, 'Add to Gallery');
+    updateModalImageUI();
+  }
+
+  function openModal() {
+    if (!isAdmin) return;
+    resetModal();
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('art-title-input').focus();
+  }
+
+  function closeModal() {
+    if (isSaving) return;
+    document.getElementById('modal-overlay').classList.remove('open');
+    resetModal();
+  }
+
+  function editArtwork(index) {
+    if (!isAdmin) return;
+    const art = artworks[index];
+    if (!art) return;
+
+    resetModal();
+    editingIndex = index;
+    currentImageDataURL = art.src || null;
+    document.getElementById('art-title-input').value = art.title || '';
+    document.getElementById('art-desc-input').value = art.desc || '';
+    document.getElementById('art-ai-input').value = art.ai || 'Other';
+    document.getElementById('modal-title').textContent = 'Edit Artwork';
+    document.getElementById('modal-subtitle').textContent = 'Update the artwork details, replace the image, or keep the current one.';
+    setSaveButtonState(false, 'Save Changes');
+    setModalMessage('The current image stays in place unless you replace or remove it.');
+    updateModalImageUI();
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('art-title-input').focus();
+  }
+
+  function replaceImage() {
+    if (!isAdmin) return;
+    document.getElementById('file-input').click();
+  }
+
+  function removeSelectedImage() {
+    currentImageDataURL = null;
+    document.getElementById('file-input').value = '';
+    updateModalImageUI();
+    setModalMessage('Image removed. You can save without one or upload a replacement.');
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Could not read the selected image.'));
+      img.src = src;
+    });
+  }
+
+  async function convertFileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = event => resolve(event.target.result);
+      reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function optimizeImage(file) {
+    const rawDataURL = await convertFileToDataURL(file);
+    const img = await loadImage(rawDataURL);
+    const canvas = document.createElement('canvas');
+    let { width, height } = img;
+
+    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+      const scale = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
+      width = Math.max(1, Math.round(width * scale));
+      height = Math.max(1, Math.round(height * scale));
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+
+    let outputType = 'image/webp';
+    let optimized = canvas.toDataURL(outputType, IMAGE_QUALITY);
+
+    if (!optimized || optimized === 'data:,') {
+      outputType = 'image/jpeg';
+      optimized = canvas.toDataURL(outputType, IMAGE_QUALITY);
+    }
+
+    return {
+      dataURL: optimized,
+      width,
+      height,
+      originalSize: file.size,
+      optimizedSize: Math.round((optimized.length * 3) / 4)
+    };
+  }
+
+  async function handleFile(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setModalMessage('Please choose an image file.', true);
+      input.value = '';
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setModalMessage('This image is over 25 MB. Reduce it before uploading.', true);
+      input.value = '';
+      return;
+    }
+
+    try {
+      setSaveButtonState(true, editingIndex === null ? 'Preparing Image…' : 'Preparing Image…');
+      setModalMessage('Optimizing image for reliable storage…');
+      const optimized = await optimizeImage(file);
+      currentImageDataURL = optimized.dataURL;
+      updateModalImageUI();
+      setModalMessage(`Image ready. Saved version: ${optimized.width}×${optimized.height}.`);
+    } catch (error) {
+      console.error(error);
+      setModalMessage(error.message || 'The selected image could not be processed.', true);
+      currentImageDataURL = null;
+      updateModalImageUI();
+    } finally {
+      setSaveButtonState(false, editingIndex === null ? 'Add to Gallery' : 'Save Changes');
+    }
+  }
+
+  async function saveArtworkFromModal() {
+    if (!isAdmin || isSaving) return;
+
+    const title = document.getElementById('art-title-input').value.trim();
+    const desc = document.getElementById('art-desc-input').value.trim();
+    const ai = document.getElementById('art-ai-input').value;
+
+    if (!title) {
+      setModalMessage('Please give your artwork a title.', true);
+      document.getElementById('art-title-input').focus();
+      return;
+    }
+
+    const artworkPayload = { src: currentImageDataURL, title, desc, ai };
+    const previousArtworks = JSON.parse(JSON.stringify(artworks));
+
+    if (editingIndex === null) {
+      artworks.push(artworkPayload);
+    } else {
+      artworks[editingIndex] = artworkPayload;
+    }
+
+    isSaving = true;
+    setSaveButtonState(true, editingIndex === null ? 'Saving…' : 'Updating…');
+    setModalMessage('Saving artwork…');
+
+    const saved = await persistArtworks();
+    isSaving = false;
+
+    if (!saved) {
+      artworks = previousArtworks;
+      setSaveButtonState(false, editingIndex === null ? 'Add to Gallery' : 'Save Changes');
+      setModalMessage('This browser ran out of storage space while saving the gallery.', true);
+      alert('The artwork could not be saved because browser storage is full or unavailable.');
+      return;
+    }
+
+    render();
+    closeModal();
+  }
+
+  async function removeArtwork(index) {
+    if (!isAdmin) return;
+    if (!confirm('Remove this artwork from the gallery?')) return;
+
+    const previousArtworks = JSON.parse(JSON.stringify(artworks));
+    artworks.splice(index, 1);
+    const saved = await persistArtworks();
+
+    if (!saved) {
+      artworks = previousArtworks;
+      alert('The artwork was removed in memory but could not be saved to browser storage.');
+      return;
+    }
+
+    render();
+  }
+
+  async function clearAll() {
+    if (!isAdmin) return;
+    if (!confirm('Clear the entire gallery? This cannot be undone.')) return;
+
+    const previousArtworks = JSON.parse(JSON.stringify(artworks));
+    artworks = [];
+    const saved = await persistArtworks();
+
+    if (!saved) {
+      artworks = previousArtworks;
+      alert('The gallery could not be cleared because browser storage rejected the change.');
+      return;
+    }
+
+    render();
+  }
+
+  function openLoginModal() {
+    if (isAdmin) return;
+    document.getElementById('login-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('login-user').focus(), 80);
+  }
+
+  function closeLoginModal() {
+    document.getElementById('login-overlay').classList.remove('open');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-error').classList.remove('show');
+  }
+
+  function submitLogin() {
+    const user = document.getElementById('login-user').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      isAdmin = true;
+      sessionStorage.setItem('wg_admin', 'true');
+      closeLoginModal();
+      applyAdminUI();
+      render();
+    } else {
+      document.getElementById('login-error').classList.add('show');
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-pass').focus();
+    }
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.getElementById('login-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeLoginModal();
+  });
+
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    dz.classList.add('dragover');
+  });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const fi = document.getElementById('file-input');
+      fi.files = dt.files;
+      handleFile(fi);
+    } else {
+      setModalMessage('Only image files can be dropped here.', true);
+    }
+  });
+
+  function adminLogout() {
+    isAdmin = false;
+    sessionStorage.removeItem('wg_admin');
+    applyAdminUI();
+    render();
+  }
+
+  async function init() {
+    applyAdminUI();
+    resetModal();
+    await loadArtworks();
+    render();
+  }
+
+  init();
+</script>
+
+</body>
+</html>
